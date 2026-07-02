@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Агрегатор вузовских активностей</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      color: #1e293b;
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px -12px rgba(0,0,0,0.1);
+      padding: 24px 28px 40px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+    }
+
+    .logo h1 {
+      font-weight: 600;
+      font-size: 1.8rem;
+      color: #0f172a;
+    }
+    .logo span {
+      font-weight: 400;
+      color: #3b82f6;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 40px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-success {
+      background: #22c55e;
+      color: white;
+    }
+    .btn-success:hover {
+      background: #16a34a;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: white;
+    }
+    .btn-warning:hover {
+      background: #d97706;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #475569;
+      border: 2px solid #e2e8f0;
+    }
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-sm {
+      padding: 4px 12px;
+      font-size: 0.75rem;
+    }
+
+    .view-toggle {
+      display: flex;
+      background: #eef2f6;
+      border-radius: 60px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .view-toggle button {
+      background: transparent;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: #334155;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .view-toggle button.active {
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .admin-badge {
+      background: #f59e0b;
+      color: white;
+      padding: 2px 12px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .admin-panel {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 2px dashed #e2e8f0;
+    }
+    .admin-panel .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .admin-panel .admin-header h3 {
+      font-weight: 600;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .calendar-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .calendar-nav .month-year {
+      font-weight: 600;
+      font-size: 1.4rem;
+      letter-spacing: -0.2px;
+    }
+    .calendar-nav .nav-buttons {
+      display: flex;
+      gap: 6px;
+    }
+    .calendar-nav .nav-buttons button {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 30px;
+      padding: 8px 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      color: #1e293b;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .calendar-nav .nav-buttons button:hover {
+      background: #e2e8f0;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 24px;
+    }
+    .calendar-grid .day-name {
+      padding: 8px 4px;
+      text-align: center;
+      font-weight: 500;
+      color: #64748b;
+      font-size: 0.8rem;
+      letter-spacing: 0.3px;
+    }
+    .calendar-grid .day-cell {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 10px 6px 6px;
+      min-height: 80px;
+      text-align: center;
+      cursor: default;
+      transition: 0.1s;
+      border: 1px solid transparent;
+      position: relative;
+    }
+    .calendar-grid .day-cell.other-month {
+      opacity: 0.35;
+    }
+    .calendar-grid .day-cell.has-events {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      cursor: pointer;
+    }
+    .calendar-grid .day-cell .day-number {
+      font-weight: 500;
+      font-size: 1rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .calendar-grid .day-cell .dot-indicator {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .calendar-grid .day-cell .dot-indicator span {
+      width: 8px;
+      height: 8px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+    .dot-lecture { background: #3b82f6; }
+    .dot-hackathon { background: #8b5cf6; }
+    .dot-sport { background: #22c55e; }
+    .dot-competition { background: #f59e0b; }
+    .dot-career { background: #ec4899; }
+    .dot-culture { background: #14b8a6; }
+
+    .timeline-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .timeline-day-group {
+      background: #f8fafc;
+      border-radius: 24px;
+      padding: 12px 16px 16px;
+    }
+    .timeline-day-group .day-header {
+      font-weight: 600;
+      font-size: 1.2rem;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 12px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .timeline-day-group .day-header .badge-past {
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 0.7rem;
+      padding: 2px 12px;
+      border-radius: 30px;
+      font-weight: 500;
+    }
+
+    .event-card {
+      background: white;
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      border: 1px solid #eef2f6;
+      transition: 0.15s;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 12px 20px;
+    }
+    .event-card:last-child { margin-bottom: 0; }
+    .event-card .info {
+      flex: 2 1 260px;
+    }
+    .event-card .title {
+      font-weight: 600;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .event-card .title .type-badge {
+      font-size: 0.65rem;
+      font-weight: 500;
+      padding: 2px 12px;
+      border-radius: 40px;
+      background: #eef2f6;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .event-card .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+    .event-card .meta i { width: 18px; color: #64748b; }
+    .event-card .description {
+      margin-top: 8px;
+      color: #334155;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      max-width: 500px;
+    }
+    .event-card .audience-tag {
+      background: #f1f5f9;
+      border-radius: 40px;
+      padding: 2px 14px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #1e293b;
+      display: inline-block;
+    }
+    .event-card .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-left: auto;
+      flex: 0 0 auto;
+    }
+    .event-card .actions .participate-btn {
+      background: #eef2ff;
+      border: none;
+      border-radius: 40px;
+      padding: 8px 18px;
+      font-weight: 500;
+      color: #1e293b;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .event-card .actions .participate-btn.active {
+      background: #3b82f6;
+      color: white;
+    }
+    .event-card .actions .participate-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      pointer-events: none;
+    }
+    .event-card .actions .participate-btn i { font-size: 0.9rem; }
+    .event-card .actions .count-badge {
+      background: #f1f5f9;
+      border-radius: 40px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      color: #334155;
+    }
+
+    .event-card .admin-actions {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+      align-items: center;
+    }
+    .event-card .admin-actions button {
+      background: transparent;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    .event-card .admin-actions button:hover {
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+    .event-card .admin-actions .edit-btn:hover { color: #3b82f6; }
+    .event-card .admin-actions .delete-btn:hover { color: #ef4444; }
+
+    .event-card .participation-toggle {
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #64748b;
+    }
+    .event-card .participation-toggle input[type="checkbox"] {
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .modal-overlay.hidden { display: none; }
+
+    .modal {
+      background: white;
+      border-radius: 28px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 32px;
+      animation: modalIn 0.25s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal h2 {
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+
+    .modal .form-group {
+      margin-bottom: 16px;
+    }
+    .modal .form-group label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+    .modal .form-group input,
+    .modal .form-group select,
+    .modal .form-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      transition: 0.15s;
+      background: #f8fafc;
+    }
+    .modal .form-group input:focus,
+    .modal .form-group select:focus,
+    .modal .form-group textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    }
+    .modal .form-group textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    .modal .form-group .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+    .modal .form-group .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+    .modal .form-group .checkbox-group label {
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .modal .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      justify-content: flex-end;
+    }
+
+    #dayEventsPanel {
+      margin-top: 8px;
+      background: #f1f5f9;
+      border-radius: 24px;
+      padding: 16px;
+    }
+    #dayEventsPanel h4 {
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    #dayEventsList {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timeline-controls {
+      margin: 8px 0 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .timeline-controls button {
+      background: #eef2f6;
+      border: none;
+      padding: 6px 18px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .timeline-hint {
+      color: #64748b;
+      font-size: 0.9rem;
+      margin-left: auto;
+    }
+
+    @media (max-width: 700px) {
+      .app { padding: 16px; }
+      .header { flex-direction: column; align-items: stretch; }
+      .view-toggle { align-self: center; }
+      .calendar-grid .day-cell { min-height: 60px; padding: 6px 2px; }
+      .event-card { flex-direction: column; }
+      .event-card .actions { margin-left: 0; width: 100%; justify-content: flex-start; }
+      .event-card .admin-actions { margin-left: 0; }
+      .modal { padding: 20px; margin: 10px; }
+    }
+
+    .fade-in { animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+
+    .event-link {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.85rem;
+    }
+    .event-link i { margin-right: 4px; }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #1e293b;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 2000;
+      animation: slideUp 0.3s ease;
+      max-width: 400px;
+    }
+    .toast.success { background: #16a34a; }
+    .toast.error { background: #dc2626; }
+    .toast.info { background: #2563eb; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: #94a3b8;
+    }
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    /* Стили для списка типов в модалке */
+    .type-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- ===== ХЕДЕР ===== -->
+  <div class="header">
+    <div class="logo"><h1>📚 <span>Активности</span> ВУЗа</h1></div>
+    <div class="header-actions">
+      <div class="view-toggle">
+        <button id="viewCalendarBtn" class="active"><i class="fas fa-calendar-alt"></i> Календарь</button>
+        <button id="viewTimelineBtn"><i class="fas fa-list-ul"></i> Таймлайн</button>
+      </div>
+      <button id="toggleAdminBtn" class="btn btn-outline"><i class="fas fa-user-cog"></i> Редактор</button>
+      <button id="addEventBtn" class="btn btn-primary hidden admin-only"><i class="fas fa-plus"></i> Создать</button>
+    </div>
+  </div>
+
+  <!-- ===== АДМИН-ПАНЕЛЬ ===== -->
+  <div id="adminPanel" class="admin-panel hidden">
+    <div class="admin-header">
+      <h3><i class="fas fa-user-cog" style="color:#f59e0b;"></i> Панель редактора <span class="admin-badge">Редактор</span></h3>
+      <span style="color:#64748b; font-size:0.9rem;">Вы можете создавать, редактировать и удалять события</span>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <button id="addEventBtnAdmin" class="btn btn-primary"><i class="fas fa-plus"></i> Создать событие</button>
+      <button id="toggleParticipationAllBtn" class="btn btn-warning"><i class="fas fa-users"></i> Вкл/Выкл участие у всех</button>
+    </div>
+  </div>
+
+  <!-- ===== КАЛЕНДАРЬ ===== -->
+  <div id="calendarView">
+    <div class="calendar-nav">
+      <span class="month-year" id="currentMonthLabel">Март 2026</span>
+      <div class="nav-buttons">
+        <button id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+        <button id="todayBtn"><i class="far fa-calendar-check"></i> Сегодня</button>
+        <button id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+      </div>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <div id="dayEventsPanel">
+      <h4><i class="far fa-calendar-alt"></i> События на выбранную дату</h4>
+      <div id="dayEventsList">
+        <span style="color: #94a3b8;">Нажмите на день с точками</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ТАЙМЛАЙН ===== -->
+  <div id="timelineView" class="hidden">
+    <div class="timeline-controls">
+      <span style="font-weight: 500;">Фильтр:</span>
+      <button id="showPastBtn">Показывать прошлые</button>
+      <span class="timeline-hint">Все события в порядке наступления</span>
+    </div>
+    <div id="timelineContainer" class="timeline-container"></div>
+  </div>
+</div>
+
+<!-- ===== МОДАЛЬНОЕ ОКНО ===== -->
+<div id="eventModal" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 id="modalTitle">Создание события</h2>
+    <form id="eventForm">
+      <div class="form-group">
+        <label for="formTitle">Название *</label>
+        <input type="text" id="formTitle" maxlength="60" placeholder="Например: Нейросети в образовании" required>
+      </div>
+      <div class="form-group">
+        <label for="formDate">Дата *</label>
+        <input type="date" id="formDate" required>
+      </div>
+      <div class="form-group">
+        <label for="formTime">Время *</label>
+        <input type="text" id="formTime" placeholder="14:00-16:00" required>
+      </div>
+      <div class="form-group">
+        <label for="formPlace">Место *</label>
+        <input type="text" id="formPlace" placeholder="Корпус Б, ауд. 301" required>
+      </div>
+      <div class="form-group">
+        <label for="formType">Тип активности *</label>
+        <select id="formType" required>
+          <option value="Лекция">📚 Лекция</option>
+          <option value="Хакатон">💻 Хакатон</option>
+          <option value="Спорт">⚽ Спорт</option>
+          <option value="Конкурс">🏆 Конкурс</option>
+          <option value="Карьера">💼 Карьера</option>
+          <option value="Культура">🎭 Культура</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="formAudience">Целевая аудитория *</label>
+        <input type="text" id="formAudience" placeholder="Все желающие, Студенты 3-4 курс" required>
+      </div>
+      <div class="form-group">
+        <label for="formDesc">Описание (до 200 символов)</label>
+        <textarea id="formDesc" maxlength="200" placeholder="Краткое описание события..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="formLink">Ссылка на регистрацию</label>
+        <input type="url" id="formLink" placeholder="https://example.com/register">
+      </div>
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="formAllowParticipation" checked>
+          <label for="formAllowParticipation">Разрешить отмечать участие (включить кнопку и счётчик)</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="modalCancelBtn">Отмена</button>
+        <button type="submit" class="btn btn-primary" id="modalSubmitBtn">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== TOAST-УВЕДОМЛЕНИЯ ===== -->
+<div id="toastContainer"></div>
+
+<script>
+// ========================================================================
+//  ДАННЫЕ (начальные события для демонстрации)
+// ========================================================================
+let eventData = [
+  { id: 1, title: 'Нейросети в образовании', date: '2026-03-15', time: '14:00-16:00', place: 'Корпус Б, ауд. 301', type: 'Лекция', audience: 'Все желающие', desc: 'Разговор о применении ИИ в учебных процессах.', link: '#', allowParticipation: true, participants: 34 },
+  { id: 2, title: 'Хакатон «Цифровой прорыв»', date: '2026-03-16', time: '10:00-20:00', place: 'Технопарк, 2 этаж', type: 'Хакатон', audience: 'Студенты 3-4 курс', desc: 'Командная разработка прототипов за 10 часов.', link: '#', allowParticipation: true, participants: 56 },
+  { id: 3, title: 'Футбольный турнир', date: '2026-03-15', time: '16:30-19:00', place: 'Стадион "Труд"', type: 'Спорт', audience: 'Студенты', desc: 'Матч между факультетами.', link: '#', allowParticipation: false, participants: 0 },
+  { id: 4, title: 'Конкурс стартапов', date: '2026-03-20', time: '11:00-15:00', place: 'Коворкинг, ауд. 12', type: 'Конкурс', audience: 'Магистры', desc: 'Питчи проектов перед жюри.', link: '#', allowParticipation: true, participants: 18 },
+  { id: 5, title: 'Карьерный день с Сбером', date: '2026-03-22', time: '12:00-18:00', place: 'Главный корпус, холл', type: 'Карьера', audience: 'Все желающие', desc: 'Встреча с HR-специалистами.', link: '#', allowParticipation: false, participants: 0 },
+  { id: 6, title: 'Ночь музеев в вузе', date: '2026-03-18', time: '19:00-23:00', place: 'Музей истории', type: 'Культура', audience: 'Студенты', desc: 'Экскурсии и квест.', link: '#', allowParticipation: true, participants: 42 },
+  { id: 7, title: 'Лекция по биоинженерии', date: '2026-03-25', time: '13:00-14:30', place: 'Корпус Г, ауд. 505', type: 'Лекция', audience: '1-2 курс', desc: 'Введение в тканевую инженерию.', link: '#', allowParticipation: true, participants: 12 },
+  { id: 8, title: 'Киберспорт: Dota 2', date: '2026-03-28', time: '15:00-22:00', place: 'Компьютерный класс', type: 'Спорт', audience: 'Все желающие', desc: 'Турнир по Dota 2.', link: '#', allowParticipation: false, participants: 0 },
+  { id: 9, title: 'Мастер-класс по дизайну', date: '2026-02-28', time: '10:00-12:00', place: 'Онлайн (Zoom)', type: 'Лекция', audience: 'Студенты', desc: 'Основы UI/UX.', link: '#', allowParticipation: true, participants: 27 },
+  { id: 10, title: 'Открытая лекция по физике', date: '2026-03-10', time: '09:00-10:30', place: 'Корпус А, ауд. 200', type: 'Лекция', audience: 'Все желающие', desc: 'Квантовая физика для начинающих.', link: '#', allowParticipation: true, participants: 15 },
+  { id: 11, title: 'Кубок по баскетболу', date: '2026-03-12', time: '15:00-18:00', place: 'Спорткомплекс', type: 'Спорт', audience: 'Студенты', desc: 'Финальные игры.', link: '#', allowParticipation: false, participants: 0 },
+  { id: 12, title: 'День карьеры IT', date: '2026-03-29', time: '11:00-16:00', place: 'Главный корпус, холл', type: 'Карьера', audience: 'Все желающие', desc: 'Встреча с IT-компаниями.', link: '#', allowParticipation: true, participants: 8 },
+];
+
+let nextId = 13;
+const participation = new Map();
+let isAdmin = false;
+let currentDate = new Date(2026, 2, 15);
+let currentView = 'calendar';
+let showPast = false;
+let editingEventId = null;
+
+// ========================================================================
+//  УТИЛИТЫ
+// ========================================================================
+function parseDate(dateStr) {
+  const parts = dateStr.split('-').map(Number);
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function formatDateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function isPast(dateStr) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return parseDate(dateStr) < today;
+}
+
+function getEventsForDate(dateStr) {
+  return eventData.filter(e => e.date === dateStr);
+}
+
+function getTypeIcon(type) {
+  const map = { 'Лекция': 'fa-chalkboard-teacher', 'Хакатон': 'fa-code', 'Спорт': 'fa-running', 'Конкурс': 'fa-trophy', 'Карьера': 'fa-briefcase', 'Культура': 'fa-theater-masks' };
+  return map[type] || 'fa-calendar';
+}
+
+function getTypeDot(type) {
+  const map = { 'Лекция': 'dot-lecture', 'Хакатон': 'dot-hackathon', 'Спорт': 'dot-sport', 'Конкурс': 'dot-competition', 'Карьера': 'dot-career', 'Культура': 'dot-culture' };
+  return map[type] || 'dot-lecture';
+}
+
+// ========================================================================
+//  TOAST
+// ========================================================================
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => { toast.remove(); }, 3000);
+}
+
+// ========================================================================
+//  РЕНДЕРИНГ КАРТОЧКИ
+// ========================================================================
+function renderEventCard(e, compact = false) {
+  const isPastEvent = isPast(e.date);
+  const canParticipate = e.allowParticipation;
+  const userParticipates = participation.get(e.id) || false;
+  const count = e.participants || 0;
+  const typeIcon = getTypeIcon(e.type);
+
+  let actionHtml = '';
+  if (canParticipate) {
+    actionHtml = `
+      <div class="actions">
+        <button class="participate-btn ${userParticipates ? 'active' : ''}" data-id="${e.id}">
+          <i class="fas ${userParticipates ? 'fa-check-circle' : 'fa-user-plus'}"></i>
+          ${userParticipates ? 'Вы записаны' : 'Буду участвовать'}
+        </button>
+        <span class="count-badge"><i class="far fa-user"></i> ${count}</span>
+      </div>
+    `;
+  } else {
+    actionHtml = `<div class="actions"><span style="color:#94a3b8; font-size:0.8rem;">🔒 Участие не требуется</span></div>`;
+  }
+
+  let adminHtml = '';
+  if (isAdmin) {
+    adminHtml = `
+      <div class="admin-actions">
+        <span class="participation-toggle">
+          <input type="checkbox" class="toggle-participation" data-id="${e.id}" ${e.allowParticipation ? 'checked' : ''}>
+          <span style="font-size:0.7rem;">Сбор заявок</span>
+        </span>
+        <button class="edit-btn" data-id="${e.id}" title="Редактировать"><i class="fas fa-pen"></i></button>
+        <button class="delete-btn" data-id="${e.id}" title="Удалить"><i class="fas fa-trash"></i></button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="event-card fade-in" data-id="${e.id}">
+      <div class="info">
+        <div class="title">
+          ${e.title}
+          <span class="type-badge"><i class="fas ${typeIcon}"></i> ${e.type}</span>
+          ${isPastEvent ? '<span style="background:#e2e8f0; padding:0 10px; border-radius:30px; font-size:0.7rem; color:#475569;">Прошло</span>' : ''}
+          ${!e.allowParticipation && isAdmin ? '<span style="background:#fef3c7; padding:0 10px; border-radius:30px; font-size:0.7rem; color:#92400e;">Без сбора</span>' : ''}
+        </div>
+        <div class="meta">
+          <span><i class="far fa-calendar-alt"></i> ${e.date} ${e.time}</span>
+          <span><i class="fas fa-map-pin"></i> ${e.place}</span>
+          <span class="audience-tag"><i class="fas fa-users"></i> ${e.audience}</span>
+        </div>
+        <div class="description">${e.desc || '—'} ${e.link && e.link !== '#' ? `<a href="${e.link}" target="_blank" class="event-link"><i class="fas fa-external-link-alt"></i>Регистрация</a>` : ''}</div>
+      </div>
+      ${actionHtml}
+      ${adminHtml}
+    </div>
+  `;
+}
+
+// ========================================================================
+//  КАЛЕНДАРЬ
+// ========================================================================
+function renderCalendar(year, month) {
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const daysInMonth = lastDay.getDate();
+  const startWeekday = firstDay.getDay();
+
+  const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+  document.getElementById('currentMonthLabel').textContent = `${monthNames[month]} ${year}`;
+
+  let html = '';
+  const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  weekdays.forEach(d => html += `<div class="day-name">${d}</div>`);
+
+  let offset = (startWeekday === 0) ? 6 : startWeekday - 1;
+  const totalCells = Math.ceil((offset + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    let dayNumber = i - offset + 1;
+    let dateObj = new Date(year, month, dayNumber);
+    let isCurrentMonth = (dayNumber >= 1 && dayNumber <= daysInMonth);
+    let dateStr = isCurrentMonth ? formatDateKey(dateObj) : '';
+    let events = dateStr ? getEventsForDate(dateStr) : [];
+    let hasEvents = events.length > 0;
+    let classes = 'day-cell';
+    if (!isCurrentMonth) classes += ' other-month';
+    if (hasEvents) classes += ' has-events';
+
+    html += `<div class="${classes}" data-date="${dateStr}" data-events="${hasEvents}">`;
+    html += `<span class="day-number">${isCurrentMonth ? dayNumber : ''}</span>`;
+    if (hasEvents) {
+      html += `<div class="dot-indicator">`;
+      const dots = events.slice(0, 3).map(e => `<span class="${getTypeDot(e.type)}"></span>`);
+      html += dots.join('');
+      if (events.length > 3) html += `<span style="font-size:0.6rem; color:#64748b;">+${events.length - 3}</span>`;
+      html += `</div>`;
+    }
+    html += '</div>';
+  }
+  document.getElementById('calendarGrid').innerHTML = html;
+
+  document.querySelectorAll('.day-cell.has-events').forEach(el => {
+    el.addEventListener('click', function() {
+      const dateStr = this.dataset.date;
+      if (dateStr) showDayEvents(dateStr);
+    });
+  });
+
+  const firstEventDay = eventData.find(e => e.date.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`));
+  if (firstEventDay) showDayEvents(firstEventDay.date);
+  else {
+    document.getElementById('dayEventsList').innerHTML = `<span style="color:#94a3b8;">Нет событий в этом месяце</span>`;
+  }
+}
+
+function showDayEvents(dateStr) {
+  const events = getEventsForDate(dateStr);
+  const container = document.getElementById('dayEventsList');
+  if (events.length === 0) {
+    container.innerHTML = `<span style="color:#94a3b8;">Нет событий на эту дату</span>`;
+    return;
+  }
+  container.innerHTML = events.map(e => renderEventCard(e, true)).join('');
+  attachEventHandlers();
+}
+
+// ========================================================================
+//  ТАЙМЛАЙН
+// ========================================================================
+function renderTimeline() {
+  const sorted = [...eventData].sort((a, b) => {
+    if (a.date !== b.date) return a.date.localeCompare(b.date);
+    return a.time.localeCompare(b.time);
+  });
+
+  let filtered = sorted;
+  if (!showPast) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    filtered = sorted.filter(e => parseDate(e.date) >= today);
+  }
+
+  const groups = {};
+  filtered.forEach(e => {
+    if (!groups[e.date]) groups[e.date] = [];
+    groups[e.date].push(e);
+  });
+
+  let html = '';
+  const dateKeys = Object.keys(groups);
+  if (dateKeys.length === 0) {
+    html = `<div class="empty-state"><i class="far fa-calendar-alt"></i>Нет событий</div>`;
+  } else {
+    dateKeys.forEach(date => {
+      const events = groups[date];
+      const isPastDate = isPast(date);
+      const dateObj = parseDate(date);
+      const dateStr = dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+      html += `<div class="timeline-day-group">`;
+      html += `<div class="day-header">📅 ${dateStr} ${isPastDate ? '<span class="badge-past">прошло</span>' : ''}</div>`;
+      events.forEach(e => { html += renderEventCard(e, false); });
+      html += `</div>`;
+    });
+  }
+  document.getElementById('timelineContainer').innerHTML = html;
+  attachEventHandlers();
+}
+
+// ========================================================================
+//  ОБРАБОТЧИКИ СОБЫТИЙ
+// ========================================================================
+function attachEventHandlers() {
+  // Кнопки участия
+  document.querySelectorAll('.participate-btn').forEach(btn => {
+    btn.removeEventListener('click', handleParticipate);
+    btn.addEventListener('click', handleParticipate);
+  });
+
+  // Админ-действия
+  if (isAdmin) {
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+      btn.removeEventListener('click', handleEdit);
+      btn.addEventListener('click', handleEdit);
+    });
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.removeEventListener('click', handleDelete);
+      btn.addEventListener('click', handleDelete);
+    });
+    document.querySelectorAll('.toggle-participation').forEach(cb => {
+      cb.removeEventListener('change', handleToggleParticipation);
+      cb.addEventListener('change', handleToggleParticipation);
+    });
+  }
+}
+
+function handleParticipate(e) {
+  const btn = e.currentTarget;
+  const card = btn.closest('.event-card');
+  if (!card) return;
+  const id = parseInt(card.dataset.id);
+  const event = eventData.find(ev => ev.id === id);
+  if (!event || !event.allowParticipation) return;
+
+  const currently = participation.get(id) || false;
+  if (currently) {
+    participation.set(id, false);
+    event.participants = Math.max(0, event.participants - 1);
+  } else {
+    participation.set(id, true);
+    event.participants += 1;
+  }
+  refreshView();
+}
+
+function handleEdit(e) {
+  const id = parseInt(e.currentTarget.dataset.id);
+  const event = eventData.find(ev => ev.id === id);
+  if (!event) return;
+  openModal(event);
+}
+
+function handleDelete(e) {
+  const id = parseInt(e.currentTarget.dataset.id);
+  const event = eventData.find(ev => ev.id === id);
+  if (!event) return;
+  if (!confirm(`Удалить событие "${event.title}"?`)) return;
+  eventData = eventData.filter(ev => ev.id !== id);
+  participation.delete(id);
+  refreshView();
+  showToast('Событие удалено', 'success');
+}
+
+function handleToggleParticipation(e) {
+  const id = parseInt(e.currentTarget.dataset.id);
+  const event = eventData.find(ev => ev.id === id);
+  if (!event) return;
+  event.allowParticipation = e.currentTarget.checked;
+  if (!event.allowParticipation) {
+    participation.delete(id);
+  }
+  refreshView();
+  showToast(`Сбор заявок ${event.allowParticipation ? 'включён' : 'выключен'}`, 'info');
+}
+
+// ========================================================================
+//  МОДАЛЬНОЕ ОКНО (СОЗДАНИЕ/РЕДАКТИРОВАНИЕ)
+// ========================================================================
+function openModal(event = null) {
+  editingEventId = event ? event.id : null;
+  document.getElementById('modalTitle').textContent = event ? 'Редактирование события' : 'Создание события';
+  document.getElementById('modalSubmitBtn').textContent = event ? 'Обновить' : 'Создать';
+
+  // Заполняем форму
+  document.getElementById('formTitle').value = event ? event.title : '';
+  document.getElementById('formDate').value = event ? event.date : '';
+  document.getElementById('formTime').value = event ? event.time : '';
+  document.getElementById('formPlace').value = event ? event.place : '';
+  document.getElementById('formType').value = event ? event.type : 'Лекция';
+  document.getElementById('formAudience').value = event ? event.audience : '';
+  document.getElementById('formDesc').value = event ? event.desc : '';
+  document.getElementById('formLink').value = event && event.link !== '#' ? event.link : '';
+  document.getElementById('formAllowParticipation').checked = event ? event.allowParticipation : true;
+
+  document.getElementById('eventModal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('eventModal').classList.add('hidden');
+  editingEventId = null;
+  document.getElementById('eventForm').reset();
+}
+
+function handleFormSubmit(e) {
+  e.preventDefault();
+
+  const data = {
+    title: document.getElementById('formTitle').value.trim(),
+    date: document.getElementById('formDate').value,
+    time: document.getElementById('formTime').value.trim(),
+    place: document.getElementById('formPlace').value.trim(),
+    type: document.getElementById('formType').value,
+    audience: document.getElementById('formAudience').value.trim(),
+    desc: document.getElementById('formDesc').value.trim(),
+    link: document.getElementById('formLink').value.trim() || '#',
+    allowParticipation: document.getElementById('formAllowParticipation').checked,
+  };
+
+  // Валидация
+  if (!data.title || !data.date || !data.time || !data.place || !data.audience) {
+    showToast('Заполните все обязательные поля', 'error');
+    return;
+  }
+
+  if (editingEventId) {
+    // Редактирование
+    const idx = eventData.findIndex(ev => ev.id === editingEventId);
+    if (idx !== -1) {
+      // Сохраняем старых участников при изменении allowParticipation
+      const oldEvent = eventData[idx];
+      eventData[idx] = { 
+        ...oldEvent, 
+        ...data,
+        participants: data.allowParticipation ? oldEvent.participants : 0
+      };
+      if (!data.allowParticipation) {
+        participation.delete(editingEventId);
+      }
+      showToast('Событие обновлено', 'success');
+    }
+  } else {
+    // Создание
+    const newEvent = { 
+      id: nextId++, 
+      ...data, 
+      participants: data.allowParticipation ? 0 : 0
+    };
+    eventData.push(newEvent);
+    showToast('Событие создано', 'success');
+  }
+
+  closeModal();
+  refreshView();
+}
+
+// ========================================================================
+//  ОБНОВЛЕНИЕ ПРЕДСТАВЛЕНИЯ
+// ========================================================================
+function refreshView() {
+  if (currentView === 'calendar') {
+    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+  } else {
+    renderTimeline();
+  }
+}
+
+// ========================================================================
+//  ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ
+// ========================================================================
+function setView(view) {
+  currentView = view;
+  const calendarView = document.getElementById('calendarView');
+  const timelineView = document.getElementById('timelineView');
+  const btnCal = document.getElementById('viewCalendarBtn');
+  const btnTim = document.getElementById('viewTimelineBtn');
+
+  if (view === 'calendar') {
+    calendarView.classList.remove('hidden');
+    timelineView.classList.add('hidden');
+    btnCal.classList.add('active');
+    btnTim.classList.remove('active');
+    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+  } else {
+    calendarView.classList.add('hidden');
+    timelineView.classList.remove('hidden');
+    btnTim.classList.add('active');
+    btnCal.classList.remove('active');
+    renderTimeline();
+  }
+}
+
+function toggleAdmin() {
+  isAdmin = !isAdmin;
+  document.getElementById('toggleAdminBtn').innerHTML = `<i class="fas ${isAdmin ? 'fa-user' : 'fa-user-cog'}"></i> ${isAdmin ? 'Выйти' : 'Редактор'}`;
+  document.getElementById('adminPanel').classList.toggle('hidden', !isAdmin);
+  document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+  refreshView();
+  showToast(isAdmin ? 'Режим редактора включён' : 'Режим редактора выключен', 'info');
+}
+
+function toggleParticipationAll() {
+  const allEnabled = eventData.every(e => e.allowParticipation);
+  eventData.forEach(e => {
+    e.allowParticipation = !allEnabled;
+    if (!e.allowParticipation) participation.delete(e.id);
+  });
+  refreshView();
+  showToast(allEnabled ? 'Сбор заявок выключен для всех' : 'Сбор заявок включён для всех', 'info');
+}
+
+// ========================================================================
+//  ИНИЦИАЛИЗАЦИЯ
+// ========================================================================
+function init() {
+  // Установка даты
+  currentDate = new Date(2026, 2, 15);
+  renderCalendar(2026, 2);
+  setView('calendar');
+
+  // Навигация
+  document.getElementById('prevMonth').addEventListener('click', () => {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+  });
+  document.getElementById('nextMonth').addEventListener('click', () => {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+  });
+  document.getElementById('todayBtn').addEventListener('click', () => {
+    const now = new Date();
+    currentDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
+  });
+
+  // Переключение вкладок
+  document.getElementById('viewCalendarBtn').addEventListener('click', () => setView('calendar'));
+  document.getElementById('viewTimelineBtn').addEventListener('click', () => setView('timeline'));
+
+  // Фильтр прошедших
+  document.getElementById('showPastBtn').addEventListener('click', function() {
+    showPast = !showPast;
+    this.textContent = showPast ? 'Скрыть прошлые' : 'Показывать прошлые';
+    renderTimeline();
+  });
+
+  // Админ
+  document.getElementById('toggleAdminBtn').addEventListener('click', toggleAdmin);
+  document.getElementById('addEventBtn').addEventListener('click', () => openModal(null));
+  document.getElementById('addEventBtnAdmin').addEventListener('click', () => openModal(null));
+  document.getElementById('toggleParticipationAllBtn').addEventListener('click', toggleParticipationAll);
+
+  // Модальное окно
+  document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+  document.getElementById('eventModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+  document.getElementById('eventForm').addEventListener('submit', handleFormSubmit);
+
+  // Предустановка участия для демонстрации
+  participation.set(1, true);
+  eventData[0].participants = 34;
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
